@@ -2,24 +2,42 @@
   "name": "hypit-provider-haryai",
   "version": "0.1.0",
   "description": "Hypit Provider for HaryAI: Seedance 2.5 and 2.0 (and their Unlock models), HappyWan and Nano Banana 2, below official prices",
-  "keywords": ["hypit", "hypit-provider", "seedance", "happywan", "nano-banana", "video-generation", "haryai"],
+  "keywords": [
+    "hypit",
+    "hypit-provider",
+    "seedance",
+    "happywan",
+    "nano-banana",
+    "video-generation",
+    "haryai"
+  ],
   "homepage": "https://haryai.com",
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
   "hypit": {
     "activation": "./dist/activation.js"
   },
-  "files": ["dist", "README.md", "hypit.runtime.example.json"],
+  "files": [
+    "LICENSE",
+    "README.md",
+    "dist",
+    "hypit.runtime.example.json"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "prepack": "npm run build"
   },
-  "engines": { "node": ">=22.15.0" },
+  "engines": {
+    "node": ">=22.15.0"
+  },
   "peerDependencies": {
     "@hypit/hypit": "^0.3.1",
     "@hypit/runtime-local": "^0.1.1"
@@ -36,5 +54,9 @@
     "@types/node": "24.10.1",
     "tsx": "4.21.0",
     "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haryai-com/hypit-provider-haryai.git"
   }
 }
