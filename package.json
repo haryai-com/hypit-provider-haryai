@@ -1,6 +1,6 @@
 {
   "name": "hypit-provider-haryai",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Hypit Provider for HaryAI: every video, image and audio model HaryAI sells (Seedance, Kling, HappyWan, Nano Banana, GPT-Image, Seedream, Seed Audio), below official prices",
   "keywords": [
     "hypit",

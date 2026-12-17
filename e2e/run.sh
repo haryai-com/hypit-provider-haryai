@@ -63,6 +63,18 @@ RUN
   fi
 done
 
+# The package's example profile as a buyer copies it (key from the env
+# instead of the keychain): its two Endpoints must not leave any capability
+# ambiguous, so every model plans and is accepted.
+jq '.credentials = {"env": {"use": "@hypit/credential-store-env"}} | .endpoints[].config.apiKey = {"store": "env", "key": "HARYAI_KEY"}' \
+  node_modules/hypit-provider-haryai/hypit.runtime.example.json > example.runtime.json
+hypit runtime use example.runtime.json
+for output in kling nb3 speech official; do
+  if out=$(hypit plan "$output.svrun" 2>&1); then echo "PASS example profile plans $output"
+  else echo "FAIL example profile $output: $(echo "$out" | tail -5)"; fail=1; fi
+done
+hypit runtime use hypit.runtime.json
+
 # Controls on the same key: good requests 402, malformed ones 400.
 control() {
   local name=$1 want=$2 path=$3 body=$4

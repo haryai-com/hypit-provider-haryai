@@ -128,6 +128,7 @@ Errors keep HaryAI's code and message (`insufficient_user_quota` means the balan
 
 ## Docs
 
+- Setup guide (an agent prompt, or by hand): https://haryai.com/en/docs/hypit
 - Video API: https://haryai.com/docs/video.md
 - Image API: https://haryai.com/docs/image.md
 - Models and prices: https://haryai.com/models.json
