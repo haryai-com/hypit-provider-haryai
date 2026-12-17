@@ -1,0 +1,48 @@
+# Unit tests inside a Hypit checkout (Hypit's packages load only there), then
+# an end-to-end run in a real Hypit install against HaryAI with a key that has
+# no balance (e2e/run.sh): nothing is charged.
+name: test
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: provider }
+      - uses: actions/checkout@v4
+        with: { repository: hypit-ai/hypit, path: hypit }
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Place the Provider in the checkout
+        run: |
+          dest=hypit/examples/haryai/packages/provider-haryai
+          mkdir -p "$dest" && cp -r provider/src provider/test provider/package.json provider/tsconfig.json "$dest/"
+          node -e '
+            const f = process.argv[1], p = JSON.parse(require("fs").readFileSync(f, "utf8"));
+            for (const k of ["dependencies", "devDependencies", "peerDependencies"])
+              for (const n of Object.keys(p[k] ?? {})) if (n.startsWith("@hypit/")) p[k][n] = "workspace:*";
+            require("fs").writeFileSync(f, JSON.stringify(p, null, 2));' "$dest/package.json"
+      - run: pnpm install --no-frozen-lockfile
+        working-directory: hypit
+      - run: npx tsc -p examples/haryai/packages/provider-haryai/tsconfig.json --noEmit
+        working-directory: hypit
+      - run: node --import tsx --test examples/haryai/packages/provider-haryai/test/*.test.ts
+        working-directory: hypit
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm pack
+      - run: npm install -g @hypit/hypit
+      - run: PACKAGE_TGZ="$PWD/$(ls hypit-provider-haryai-*.tgz)" e2e/run.sh
+        env:
+          HARYAI_KEY: ${{ secrets.HARYAI_FORMAT_CHECK_KEY }}

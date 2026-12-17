@@ -1,15 +1,17 @@
 import type { GenerationWireMapping } from "@hypit/generation";
 import type { ModuleRef } from "@hypit/hypit/protocol";
 
-import { HARYAI_IMAGE_MODELS, HARYAI_VIDEO_MODELS } from "./catalog.js";
-import type { HaryAiImageModel, HaryAiVideoModel } from "./catalog.js";
+import { HARYAI_AUDIO_MODELS, HARYAI_IMAGE_MODELS, HARYAI_MODULE, HARYAI_OWN_IMAGE_MODELS, HARYAI_OWN_VIDEO_MODELS, HARYAI_VIDEO_MODELS } from "./catalog.js";
+import type { HaryAiAudioModel, HaryAiImageModel, HaryAiOwnImageModel, HaryAiOwnVideoModel, HaryAiVideoModel } from "./catalog.js";
 
 /** How each Hypit model's ports are named in the HaryAI request it becomes. */
-export type HaryAiProtocol = "ark" | "dashscope" | "image";
+export type HaryAiProtocol = "ark" | "dashscope" | "image" | "audio";
 
 export type HaryAiMapping = GenerationWireMapping & {
   readonly protocol: HaryAiProtocol;
-  readonly model: HaryAiVideoModel | HaryAiImageModel;
+  /** A model of a Hypit package (official), or of this package's own module. */
+  readonly own: boolean;
+  readonly model: HaryAiVideoModel | HaryAiImageModel | HaryAiOwnVideoModel | HaryAiOwnImageModel | HaryAiAudioModel;
 };
 
 const moduleRef = (name: string): ModuleRef => ({ name, version: "1" });
@@ -66,19 +68,62 @@ const imageFields = {
   outputFormat: { as: "value", field: "output_format" },
 } as const satisfies GenerationWireMapping["fields"];
 
+/** This package's own video models, on the same ModelArk format; only the ports each model declares. */
+function ownArkFields(model: HaryAiOwnVideoModel): GenerationWireMapping["fields"] {
+  return {
+    prompt: { as: "value", field: "text" },
+    firstFrame: { as: "url", field: "first_frame" },
+    lastFrame: { as: "url", field: "last_frame" },
+    ...(model.refs.image > 0 ? { referenceImage: { as: "urlArray", field: "reference_image" } } : {}),
+    ...(model.refs.video > 0 ? { referenceVideo: { as: "urlArray", field: "reference_video" } } : {}),
+    ...(model.refs.audio > 0 ? { referenceAudio: { as: "urlArray", field: "reference_audio" } } : {}),
+    resolution: { as: "value", field: "resolution" },
+    aspectRatio: { as: "value", field: "ratio" },
+    duration: { as: "value", field: "duration" },
+    ...(model.generateAudio ? { generateAudio: { as: "value", field: "generate_audio" } } : {}),
+  };
+}
+
+/** This package's own image models: routes.ts turns ratio and size into each dialect's fields. */
+function ownImageFields(model: HaryAiOwnImageModel): GenerationWireMapping["fields"] {
+  return {
+    prompt: { as: "value", field: "prompt" },
+    images: { as: "urlArray", field: "image" },
+    aspectRatio: { as: "value", field: "aspect_ratio" },
+    resolution: { as: "value", field: "image_size" },
+    ...(model.dialect === "openai" ? { quality: { as: "value", field: "quality" } } : {}),
+  };
+}
+
+/** Seed Audio's ports; routes.ts builds Ark's `content` array and `dubbing_config` from them. */
+const audioFields = {
+  prompt: { as: "value", field: "text" },
+  referenceAudio: { as: "urlArray", field: "reference_audio" },
+  referenceImage: { as: "urlArray", field: "reference_image" },
+  referenceVideo: { as: "urlArray", field: "reference_video" },
+  separateAudio: { as: "urlArray", field: "separate_audio" },
+  dubbingVideo: { as: "urlArray", field: "dubbing_video" },
+  targetLanguage: { as: "value", field: "target_language" },
+  outputFormat: { as: "value", field: "output_format" },
+} as const satisfies GenerationWireMapping["fields"];
+
 /**
- * One mapping per capability for one Endpoint. `unlock` selects each Seedance
- * version's Unlock model (fewer content limits, a smaller discount); it is the
- * Endpoint's choice, made in the Runtime Profile, never per request.
+ * One mapping per capability for one Endpoint. `unlock` selects each model's
+ * Unlock (fewer content limits, a smaller discount) where it has one; it is
+ * the Endpoint's choice, made in the Runtime Profile, never per request.
+ * Kling's two editions are two models, picked per request.
  */
 export function haryAiMappings(unlock: boolean): readonly HaryAiMapping[] {
+  const send = (model: { readonly id: string; readonly unlockId?: string }) => (unlock && model.unlockId !== undefined ? model.unlockId : model.id);
+  const own = moduleRef(HARYAI_MODULE);
   return [
     ...HARYAI_VIDEO_MODELS.map((model): HaryAiMapping => ({
       capability: { module: moduleRef(model.module), name: model.capability },
       result: "video",
-      routes: [{ model: unlock && model.unlockId !== undefined ? model.unlockId : model.id }],
+      routes: [{ model: send(model) }],
       fields: model.protocol === "ark" ? arkFields : dashscopeFields,
       protocol: model.protocol,
+      own: false,
       model,
     })),
     ...HARYAI_IMAGE_MODELS.map((model): HaryAiMapping => ({
@@ -87,6 +132,34 @@ export function haryAiMappings(unlock: boolean): readonly HaryAiMapping[] {
       routes: [{ model: model.id }],
       fields: imageFields,
       protocol: "image",
+      own: false,
+      model,
+    })),
+    ...HARYAI_OWN_VIDEO_MODELS.map((model): HaryAiMapping => ({
+      capability: { module: own, name: model.capability },
+      result: "video",
+      routes: [{ model: send(model) }],
+      fields: ownArkFields(model),
+      protocol: "ark",
+      own: true,
+      model,
+    })),
+    ...HARYAI_OWN_IMAGE_MODELS.map((model): HaryAiMapping => ({
+      capability: { module: own, name: model.capability },
+      result: "image",
+      routes: [{ model: model.id }],
+      fields: ownImageFields(model),
+      protocol: "image",
+      own: true,
+      model,
+    })),
+    ...HARYAI_AUDIO_MODELS.map((model): HaryAiMapping => ({
+      capability: { module: own, name: model.capability },
+      result: "audio",
+      routes: [{ model: send(model) }],
+      fields: audioFields,
+      protocol: "audio",
+      own: true,
       model,
     })),
   ];

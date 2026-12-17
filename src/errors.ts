@@ -37,7 +37,7 @@ export class HaryAiHttpError extends EndpointHttpError {
       ...(requestId === undefined ? [] : [`request=${requestId}`]),
       ...(retryAfter === undefined ? [] : [`retry-after=${retryAfter}ms`]),
     ];
-    const hint = code === "insufficient_user_quota" ? " (top up the HaryAI balance)" : "";
+    const hint = code === "insufficient_user_quota" || status === 402 ? " (top up the HaryAI balance)" : "";
     super(code, `${facts.join("; ")}${reason === undefined ? "" : `: ${redactUrls(reason)}`}${hint}`, status, retryAfter);
   }
 }

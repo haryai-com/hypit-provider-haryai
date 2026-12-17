@@ -8,6 +8,11 @@ import {
   runtimeConfigString,
 } from "@hypit/runtime-local/extension";
 
+import { createAdmissionPackageFacet } from "@hypit/hypit/admission";
+import { createMarkupSurfaceFacet } from "@hypit/hypit/markup";
+import { createProducerPackageFacet } from "@hypit/hypit/producer";
+
+import { haryAiComponent, haryAiDefinition, haryAiManifest, haryAiMarkupSurfaces, haryAiModuleRef } from "./models.js";
 import { createHaryAiProvider, haryAiProviderModuleRef } from "./provider.js";
 
 const adapter = createRuntimeEndpointAdapterFacet({
@@ -51,5 +56,20 @@ const adapter = createRuntimeEndpointAdapterFacet({
   },
 });
 
-export const hypitPackage = { format: "hypit.package@1" as const, facets: [adapter] };
+/**
+ * One package, two parts: the Provider (named by a Runtime Profile's `use`)
+ * and the Model module for HaryAI's models no Hypit package defines
+ * (`<import as="haryai" from="hypit-provider-haryai@1"/>`).
+ */
+export const hypitPackage = {
+  format: "hypit.package@1" as const,
+  modules: [{ manifest: haryAiManifest }],
+  facets: [
+    adapter,
+    createProducerPackageFacet(haryAiComponent),
+    createAdmissionPackageFacet(haryAiComponent),
+    haryAiDefinition.facet,
+    ...haryAiMarkupSurfaces.map((surface) => createMarkupSurfaceFacet({ module: haryAiModuleRef, declaration: surface.declaration, handler: surface.handler })),
+  ],
+};
 export default hypitPackage;

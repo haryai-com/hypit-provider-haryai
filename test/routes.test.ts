@@ -8,6 +8,7 @@ import type { BlobRef, CanonicalValue } from "@hypit/hypit/protocol";
 import { seedancePorts, sealSeedanceRequest } from "@hypit/seedance";
 
 import { haryAiMappings } from "../src/mapping.js";
+import { HARYAI_OWN_MODELS } from "../src/models.js";
 import { haryAiRoutes } from "../src/routes.js";
 
 const image: BlobRef = { kind: "blob", resource: "res_a" as BlobRef["resource"], size: 3, mediaType: "image/png" };
@@ -21,7 +22,8 @@ const supports = (r: ReturnType<typeof route>, request: unknown) =>
 const seedanceBase = { duration: [5], resolution: ["720p"], aspectRatio: ["16:9"], generateAudio: [true], webSearch: [false] };
 
 test("every mapping covers its Hypit model's ports, standard and Unlock", () => {
-  const tables = { ...seedancePorts, ...happywanPorts, ...nanoBananaPorts };
+  const tables = { ...seedancePorts, ...happywanPorts, ...nanoBananaPorts,
+    ...Object.fromEntries(HARYAI_OWN_MODELS.map((own) => [own.model.capability, own.ports])) };
   for (const unlock of [false, true]) {
     for (const mapping of haryAiMappings(unlock)) {
       assertMappingCoversPorts(tables[mapping.capability.name as keyof typeof tables], mapping);
@@ -30,7 +32,7 @@ test("every mapping covers its Hypit model's ports, standard and Unlock", () => 
 });
 
 test("each capability sends HaryAI's own model id; unlock picks the Unlock model", () => {
-  const ids = (unlock: boolean) => Object.fromEntries(haryAiMappings(unlock).map((m) => [m.capability.name, m.routes[0]!.model]));
+  const ids = (unlock: boolean) => Object.fromEntries(haryAiMappings(unlock).filter((m) => !m.own).map((m) => [m.capability.name, m.routes[0]!.model]));
   assert.deepEqual(ids(false), {
     "seedance-2": "doubao-seedance-2-0-260128",
     "seedance-2-fast": "doubao-seedance-2-0-fast-260128",
@@ -40,7 +42,7 @@ test("each capability sends HaryAI's own model id; unlock picks the Unlock model
     "nano-banana-2": "gemini-3.1-flash-image",
   });
   assert.equal(ids(true)["seedance-2.5"], "dreamina-seedance-2-5-260628");
-  assert.equal(ids(true).happywan, "happywan");
+  assert.equal(ids(true).happywan, "happywan-unlock");
 });
 
 test("Seedance becomes a ModelArk task with role-tagged content", async () => {

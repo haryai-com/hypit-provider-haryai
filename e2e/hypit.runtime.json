@@ -1,0 +1,30 @@
+{
+  "format": "hypit.runtime-local@1",
+  "dataRoot": ".hypit/runtimes/local",
+  "credentials": {
+    "env": { "use": "@hypit/credential-store-env" }
+  },
+  "endpoints": {
+    "haryai.default": {
+      "use": "hypit-provider-haryai",
+      "pool": "haryai.default",
+      "config": { "apiKey": { "store": "env", "key": "HARYAI_KEY" }, "pollIntervalMs": 2000 }
+    },
+    "haryai.unlock": {
+      "use": "hypit-provider-haryai",
+      "pool": "haryai.default",
+      "config": { "apiKey": { "store": "env", "key": "HARYAI_KEY" }, "unlock": true }
+    }
+  },
+  "bindings": {
+    "hypit-provider-haryai@1#seedance-2-5-flash": "haryai.unlock",
+    "hypit-provider-haryai@1#kling-4-5-preview": "haryai.default",
+    "hypit-provider-haryai@1#kling-4-5-preview-unlock": "haryai.default",
+    "hypit-provider-haryai@1#nano-banana-3": "haryai.default",
+    "hypit-provider-haryai@1#gpt-image-2-6-flare": "haryai.default",
+    "hypit-provider-haryai@1#gpt-image-2-6-sunburst": "haryai.default",
+    "hypit-provider-haryai@1#seedream-5-5": "haryai.default",
+    "hypit-provider-haryai@1#seed-audio-1-5": "haryai.unlock",
+    "@hypit/seedance@1#seedance-2-mini": "haryai.default"
+  }
+}

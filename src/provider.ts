@@ -31,7 +31,7 @@ export type CreateHaryAiProviderOptions = {
   /** Defaults to https://api.haryai.com. */
   readonly baseUrl?: string;
   readonly apiKey?: CredentialRef;
-  /** Send each Seedance version's Unlock model (fewer content limits, smaller discount). */
+  /** Send each model's Unlock (fewer content limits, smaller discount) where it has one. */
   readonly unlock?: boolean;
   readonly defaultConcurrency?: number;
   readonly actionLimits?: EndpointActionLimits;
@@ -68,8 +68,14 @@ const INLINE_BYTES = {
   ark: { image: 30 * MB, video: 50 * MB, audio: 15 * MB },
   dashscope: { image: 30 * MB, video: 200 * MB, audio: 15 * MB },
   image: { image: 20 * MB, video: 0, audio: 0 },
+  // Seed Audio: images 10 MB; a clip to split or a video to dub may be larger
+  // than a voice clip, within its 60 MB request.
+  audio: { image: 10 * MB, video: 60 * MB, audio: 60 * MB },
 } as const;
 const BODY_BYTES = 100 * MB;
+const AUDIO_BODY_BYTES = 60 * MB;
+/** A Seed Audio request holds its connection until the audio is made: a dubbing takes about as long as the video. */
+const AUDIO_TIMEOUT_MS = 15 * 60_000;
 
 const PATHS = {
   ark: { submit: "/api/v3/contents/generations/tasks", task: (id: string) => `/api/v3/contents/generations/tasks/${encodeURIComponent(id)}` },
@@ -181,13 +187,38 @@ function resolverFor(route: HaryAiRoute, context: EndpointInvocationContext,
 }
 
 async function compile(route: HaryAiRoute, context: EndpointInvocationContext,
-  publicAssetUrl: CreateHaryAiProviderOptions["publicAssetUrl"]): Promise<{ readonly model: string; readonly body: string }> {
+  publicAssetUrl: CreateHaryAiProviderOptions["publicAssetUrl"]): Promise<{ readonly model: string; readonly path?: string; readonly payload: Record<string, unknown>; readonly body: string }> {
   const request = route.prepare(context.need.constraints);
   await context.reportProgress?.({ phase: `Preparing HaryAI request: ${request.model}` });
-  const body = JSON.stringify(await request.compile(resolverFor(route, context, publicAssetUrl)));
+  const payload = await request.compile(resolverFor(route, context, publicAssetUrl));
+  const body = JSON.stringify(payload);
   const size = Buffer.byteLength(body);
-  assert(size <= BODY_BYTES, `HaryAI takes requests up to ${BODY_BYTES / MB} MB; inline references make this one ${size} bytes. Use shorter reference clips or publicAssetUrl.`);
-  return { model: request.model, body };
+  const limit = route.protocol === "audio" ? AUDIO_BODY_BYTES : BODY_BYTES;
+  assert(size <= limit, `HaryAI takes requests up to ${limit / MB} MB; inline references make this one ${size} bytes. Use shorter reference clips or publicAssetUrl.`);
+  return { model: request.model, ...(request.path === undefined ? {} : { path: request.path }), payload, body };
+}
+
+/** A reference's bytes, from the data: URL it was resolved to (or the link publicAssetUrl gave). */
+async function referenceFile(client: HaryAiClient, url: string): Promise<Blob> {
+  const data = /^data:([^;,]+);base64,(.*)$/su.exec(url);
+  if (data !== null) return new Blob([Buffer.from(data[2]!, "base64")], { type: data[1]! });
+  const file = await client.download(url);
+  return new Blob([file.bytes as Uint8Array<ArrayBuffer>], { type: file.mediaType });
+}
+
+/** GPT-Image edits: OpenAI's multipart form, references as `image[]` files. */
+async function editsForm(client: HaryAiClient, payload: Record<string, unknown>): Promise<FormData> {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(payload)) {
+    if (name === "image") continue;
+    form.set(name, String(value));
+  }
+  const images = Array.isArray(payload.image) ? payload.image.filter((url): url is string => typeof url === "string") : [];
+  for (const [index, url] of images.entries()) {
+    const file = await referenceFile(client, url);
+    form.append("image[]", file, `reference-${index + 1}.${file.type.split("/")[1] ?? "png"}`);
+  }
+  return form;
 }
 
 function videoEndpoint(client: HaryAiClient, routeFor: (capability: CapabilityRef) => HaryAiRoute | undefined,
@@ -196,7 +227,7 @@ function videoEndpoint(client: HaryAiClient, routeFor: (capability: CapabilityRe
     async start(context) {
       try {
         const route = routeFor(context.need.capability);
-        assert(route !== undefined && route.protocol !== "image", "HaryAI has no video route for this capability");
+        assert(route !== undefined && (route.protocol === "ark" || route.protocol === "dashscope"), "HaryAI has no video route for this capability");
         const protocol = route.protocol;
         const { model, body } = await compile(route, context, publicAssetUrl);
         await context.reportProgress?.({ phase: `Submitting HaryAI request: ${model}` });
@@ -229,7 +260,7 @@ function videoEndpoint(client: HaryAiClient, routeFor: (capability: CapabilityRe
       try {
         const handle = object(context.handle, "HaryAI handle") as unknown as Handle;
         const route = routeFor(context.need.capability);
-        assert(route !== undefined && route.protocol !== "image" && handle.contract === "haryai.task@1" && handle.route === route.key,
+        assert(route !== undefined && (route.protocol === "ark" || route.protocol === "dashscope") && handle.contract === "haryai.task@1" && handle.route === route.key,
           "HaryAI handle does not belong to this capability");
         const receipt = { id: handle.taskId };
         deadlineAt = handle.startedAt + maxOperationMs;
@@ -277,10 +308,12 @@ function imageHandler(client: HaryAiClient, routeFor: (capability: CapabilityRef
   return async (context) => {
     const route = routeFor(context.need.capability);
     assert(route !== undefined && route.protocol === "image", "HaryAI has no image route for this capability");
-    const { model, body } = await compile(route, context, publicAssetUrl);
+    const { model, path, payload, body } = await compile(route, context, publicAssetUrl);
     await context.reportProgress?.({ phase: `Generating with HaryAI: ${model}` });
-    const response = await client.json("/v1/images/generations", apiKey(context.credentials),
-      { method: "POST", headers: { "content-type": "application/json" }, body }, model);
+    const response = path === "/v1/images/edits"
+      ? await client.json(path, apiKey(context.credentials), { method: "POST", body: await editsForm(client, payload) }, model)
+      : await client.json("/v1/images/generations", apiKey(context.credentials),
+        { method: "POST", headers: { "content-type": "application/json" }, body }, model);
     const data = response.data;
     if (!Array.isArray(data) || data.length === 0) throw new EndpointResponseError("HaryAI image response has no data");
     const blobs: BlobRef[] = [];
@@ -297,6 +330,34 @@ function imageHandler(client: HaryAiClient, routeFor: (capability: CapabilityRef
     return { value: route.packageResult(blobs) };
   };
 }
+
+/**
+ * Seed Audio: Ark's synchronous /api/v3/contents/generations. The answer is
+ * the finished audio, `content.audios[]` links (a separation has a link per
+ * track), downloaded and stored in the order returned.
+ */
+function audioHandler(client: HaryAiClient, routeFor: (capability: CapabilityRef) => HaryAiRoute | undefined,
+  publicAssetUrl: CreateHaryAiProviderOptions["publicAssetUrl"]): ImmediateEndpointHandler {
+  return async (context) => {
+    const route = routeFor(context.need.capability);
+    assert(route !== undefined && route.protocol === "audio", "HaryAI has no audio route for this capability");
+    const { model, body } = await compile(route, context, publicAssetUrl);
+    await context.reportProgress?.({ phase: `Generating with HaryAI: ${model}` });
+    const response = await client.json("/api/v3/contents/generations", apiKey(context.credentials),
+      { method: "POST", headers: { "content-type": "application/json" }, body }, model);
+    const audios = object(response.content ?? {}, "HaryAI audio content").audios;
+    if (!Array.isArray(audios) || audios.length === 0) throw new EndpointResponseError("HaryAI audio response has no audio");
+    const blobs: BlobRef[] = [];
+    for (const [index, item] of audios.entries()) {
+      await context.reportProgress?.({ phase: `Receiving audio ${index + 1} of ${audios.length}` });
+      const audio = await client.download(httpsUrl(object(item, `HaryAI audio ${index + 1}`).url, `HaryAI audio ${index + 1}`));
+      blobs.push(await context.resources.put(audio.bytes, audio.mediaType.startsWith("audio/") ? audio.mediaType : audioType(payloadFormat(body))));
+    }
+    return { value: route.packageResult(blobs) };
+  };
+}
+const payloadFormat = (body: string) => (JSON.parse(body) as { output_format?: string }).output_format ?? "wav";
+const audioType = (format: string) => (format === "mp3" ? "audio/mpeg" : "audio/wav");
 
 /**
  * Prices for one request, from the key's own `/v1/models` (a partner's key
@@ -336,7 +397,7 @@ function pricingReader(client: HaryAiClient, routeFor: (capability: CapabilityRe
     const officialRates = object(official.perSecond ?? official.perImage ?? {}, "HaryAI official rates");
     const tiers = Object.entries(rates).sort(([a], [b]) => parseFloat(a) * (a.endsWith("K") ? 1000 : 1) - parseFloat(b) * (b.endsWith("K") ? 1000 : 1)).map(([tier, value]) => `${tier} $${String(value)}${officialRates[tier] === undefined ? "" : ` (official $${String(officialRates[tier])})`}`);
     const discount = typeof entry.discountPercent === "number" ? `, ${entry.discountPercent}% off the official price` : "";
-    const reference = route.protocol === "ark"
+    const reference = route.protocol === "ark" && entry.billing !== undefined && typeof (entry.billing as Record<string, unknown>).tokensPerSecond === "object"
       ? ". With a reference video, billing tokens = (input video s + output s) x width x height x 24 / 1024, at the official with-reference token rate times the same share"
       : "";
     const summary = `HaryAI ${id} (${String(entry.name ?? id)}): ${tiers.join(", ")}; ${String(price.unit ?? "USD")}${discount}${reference}. A failed task is not charged.`;
@@ -357,6 +418,8 @@ export function createHaryAiProvider(options: CreateHaryAiProviderOptions = {}) 
   const routeFor = (capability: CapabilityRef) => byKey.get(capabilityKey(capability));
   const video = videoEndpoint(client, routeFor, pollIntervalMs, operationTimeoutMs, options.publicAssetUrl);
   const image = imageHandler(client, routeFor, options.publicAssetUrl);
+  const audioClient = new HaryAiClient(client.baseUrl, Math.max(requestTimeoutMs, AUDIO_TIMEOUT_MS), client.fetcher);
+  const audio = audioHandler(audioClient, routeFor, options.publicAssetUrl);
   const instance = options.instance ?? (options.unlock === true ? "haryai.unlock" : "haryai.default");
   return defineEndpoint({
     instance,
@@ -367,8 +430,8 @@ export function createHaryAiProvider(options: CreateHaryAiProviderOptions = {}) 
     credentialInputs: { apiKey: { label: "HaryAI API key" } },
     defaultConcurrency: options.defaultConcurrency ?? 4,
     ...(options.actionLimits === undefined ? {} : { actionLimits: options.actionLimits }),
-    capabilities: routes.map((route) => route.protocol === "image"
-      ? { capability: route.capability, returns: route.returns, lifecycle: "immediate" as const, handler: image, capacity: route.capability.name, supports: route.supports }
+    capabilities: routes.map((route) => route.protocol === "image" || route.protocol === "audio"
+      ? { capability: route.capability, returns: route.returns, lifecycle: "immediate" as const, handler: route.protocol === "image" ? image : audio, capacity: route.capability.name, supports: route.supports }
       : { capability: route.capability, returns: route.returns, lifecycle: "asynchronous" as const, endpoint: video, capacity: route.capability.name, supports: route.supports }),
   });
 }

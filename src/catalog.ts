@@ -7,6 +7,8 @@ export const HARYAI_API = "https://api.haryai.com";
 export const HARYAI_MODELS_URL = "https://haryai.com/models.json";
 /** HaryAI's price page, the Endpoint's declared pricing page. */
 export const HARYAI_PRICING = "https://haryai.com/en/pricing";
+/** This package's own Model module, for the models no Hypit package defines. */
+export const HARYAI_MODULE = "hypit-provider-haryai";
 
 export type HaryAiVideoModel = {
   readonly module: string;
@@ -30,6 +32,54 @@ export type HaryAiImageModel = {
   readonly name: string;
   readonly id: string;
   readonly sizes: readonly string[];
+};
+
+/** A video model of this package's own module, on HaryAI's ModelArk format. */
+export type HaryAiOwnVideoModel = {
+  /** The Capability and the markup `model`: the model's HaryAI slug. */
+  readonly capability: string;
+  readonly name: string;
+  readonly id: string;
+  readonly unlockId?: string;
+  readonly resolutions: readonly string[];
+  readonly minSeconds: number;
+  readonly maxSeconds: number;
+  readonly refs: { readonly image: number; readonly video: number; readonly audio: number; readonly seconds: number };
+  readonly ratios: readonly string[];
+  /** The model picks the length when none is sent. */
+  readonly durationOptional: boolean;
+  /** Takes generate_audio (a model that always adds sound does not). */
+  readonly generateAudio: boolean;
+};
+
+/** An image model of this package's own module. dialect: how HaryAI's
+ *  OpenAI Images request names its size (docs/image.md). "size": `size` in
+ *  pixels, references in JSON `image`. "aspect": `aspect_ratio` +
+ *  `image_size`. "openai": OpenAI's own, pixels and `quality`, references
+ *  to /v1/images/edits. */
+export type HaryAiOwnImageModel = {
+  readonly capability: string;
+  readonly name: string;
+  readonly id: string;
+  readonly dialect: "size" | "aspect" | "openai";
+  readonly sizes: readonly string[];
+  readonly ratios: readonly string[];
+  readonly maxRefs: number;
+  /** WIDTHxHEIGHT sent for a ratio and size ("size" and "openai"). */
+  readonly pixels?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+};
+
+/** An audio model of this package's own module, on Ark's synchronous
+ *  /api/v3/contents/generations (docs/audio.md). */
+export type HaryAiAudioModel = {
+  readonly capability: string;
+  readonly name: string;
+  readonly id: string;
+  readonly unlockId: string;
+  readonly maxSeconds: number;
+  readonly refs: { readonly audio: number; readonly image: number; readonly video: number };
+  readonly tracks: number;
+  readonly dubbingTo: readonly string[];
 };
 
 export const HARYAI_VIDEO_MODELS: readonly HaryAiVideoModel[] = [
@@ -148,6 +198,387 @@ export const HARYAI_IMAGE_MODELS: readonly HaryAiImageModel[] = [
       "1K",
       "2K",
       "4K"
+    ]
+  }
+];
+
+export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
+  {
+    "capability": "seedance-2-5-flash",
+    "name": "Seedance 2.5 Flash",
+    "id": "doubao-seedance-2-5-flash-261115",
+    "unlockId": "dreamina-seedance-2-5-flash-261115",
+    "resolutions": [
+      "480p",
+      "720p"
+    ],
+    "minSeconds": 4,
+    "maxSeconds": 30,
+    "refs": {
+      "image": 10,
+      "video": 5,
+      "audio": 5,
+      "seconds": 30
+    },
+    "ratios": [
+      "adaptive",
+      "21:9",
+      "16:9",
+      "4:3",
+      "1:1",
+      "3:4",
+      "9:16"
+    ],
+    "durationOptional": false,
+    "generateAudio": true
+  },
+  {
+    "capability": "kling-4-5-preview",
+    "name": "Kling 4.5 Preview",
+    "id": "kling-4.5-preview-cn",
+    "resolutions": [
+      "480p",
+      "1080p"
+    ],
+    "minSeconds": 3,
+    "maxSeconds": 45,
+    "refs": {
+      "image": 0,
+      "video": 0,
+      "audio": 0,
+      "seconds": 0
+    },
+    "ratios": [
+      "adaptive",
+      "21:9",
+      "16:9",
+      "4:3",
+      "1:1",
+      "3:4",
+      "9:16"
+    ],
+    "durationOptional": true,
+    "generateAudio": false
+  },
+  {
+    "capability": "kling-4-5-preview-unlock",
+    "name": "Kling 4.5 Preview Unlock",
+    "id": "kling-4.5-preview",
+    "resolutions": [
+      "480p",
+      "1080p"
+    ],
+    "minSeconds": 3,
+    "maxSeconds": 45,
+    "refs": {
+      "image": 0,
+      "video": 0,
+      "audio": 0,
+      "seconds": 0
+    },
+    "ratios": [
+      "adaptive",
+      "21:9",
+      "16:9",
+      "4:3",
+      "1:1",
+      "3:4",
+      "9:16"
+    ],
+    "durationOptional": true,
+    "generateAudio": false
+  }
+];
+
+export const HARYAI_OWN_IMAGE_MODELS: readonly HaryAiOwnImageModel[] = [
+  {
+    "capability": "seedream-5-5",
+    "name": "Seedream 5.5",
+    "id": "dola-seedream-5-5-261028",
+    "dialect": "size",
+    "sizes": [
+      "1K",
+      "1.5K",
+      "2K"
+    ],
+    "ratios": [
+      "1:1",
+      "3:4",
+      "4:3",
+      "9:16",
+      "16:9",
+      "2:3",
+      "3:2",
+      "21:9"
+    ],
+    "maxRefs": 14,
+    "pixels": {
+      "1:1": {
+        "1K": "1024x1024",
+        "1.5K": "1520x1520",
+        "2K": "2048x2048"
+      },
+      "3:4": {
+        "1K": "880x1168",
+        "1.5K": "1312x1760",
+        "2K": "1760x2352"
+      },
+      "4:3": {
+        "1K": "1168x880",
+        "1.5K": "1760x1312",
+        "2K": "2352x1760"
+      },
+      "9:16": {
+        "1K": "768x1360",
+        "1.5K": "1136x2032",
+        "2K": "1536x2720"
+      },
+      "16:9": {
+        "1K": "1360x768",
+        "1.5K": "2032x1136",
+        "2K": "2720x1536"
+      },
+      "2:3": {
+        "1K": "832x1248",
+        "1.5K": "1232x1856",
+        "2K": "1664x2496"
+      },
+      "3:2": {
+        "1K": "1248x832",
+        "1.5K": "1856x1232",
+        "2K": "2496x1664"
+      },
+      "21:9": {
+        "1K": "1552x656",
+        "1.5K": "2320x992",
+        "2K": "3120x1328"
+      }
+    }
+  },
+  {
+    "capability": "nano-banana-3",
+    "name": "Nano Banana 3",
+    "id": "gemini-nano-banana-3",
+    "dialect": "aspect",
+    "sizes": [
+      "1K",
+      "2K",
+      "4K"
+    ],
+    "ratios": [
+      "auto",
+      "1:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+    ],
+    "maxRefs": 14
+  },
+  {
+    "capability": "nano-banana-2-1",
+    "name": "Nano Banana 2.1",
+    "id": "gemini-nano-banana-2.1",
+    "dialect": "aspect",
+    "sizes": [
+      "1K",
+      "2K",
+      "4K"
+    ],
+    "ratios": [
+      "auto",
+      "1:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+    ],
+    "maxRefs": 14
+  },
+  {
+    "capability": "gpt-image-2-6-sunburst",
+    "name": "GPT-Image 2.6 Sunburst",
+    "id": "gpt-image-2.6-sunburst",
+    "dialect": "openai",
+    "sizes": [
+      "1K",
+      "2K",
+      "4K"
+    ],
+    "ratios": [
+      "1:1",
+      "3:4",
+      "4:3",
+      "9:16",
+      "16:9",
+      "2:3",
+      "3:2",
+      "21:9"
+    ],
+    "maxRefs": 16,
+    "pixels": {
+      "1:1": {
+        "1K": "1024x1024",
+        "2K": "2048x2048",
+        "4K": "2880x2880"
+      },
+      "3:4": {
+        "1K": "880x1168",
+        "2K": "1760x2352",
+        "4K": "2480x3312"
+      },
+      "4:3": {
+        "1K": "1168x880",
+        "2K": "2352x1760",
+        "4K": "3312x2480"
+      },
+      "9:16": {
+        "1K": "768x1360",
+        "2K": "1536x2720",
+        "4K": "2160x3840"
+      },
+      "16:9": {
+        "1K": "1360x768",
+        "2K": "2720x1536",
+        "4K": "3840x2160"
+      },
+      "2:3": {
+        "1K": "832x1248",
+        "2K": "1664x2496",
+        "4K": "2336x3520"
+      },
+      "3:2": {
+        "1K": "1248x832",
+        "2K": "2496x1664",
+        "4K": "3520x2336"
+      },
+      "21:9": {
+        "1K": "1552x656",
+        "2K": "3120x1328",
+        "4K": "3840x1632"
+      }
+    }
+  },
+  {
+    "capability": "gpt-image-2-6-flare",
+    "name": "GPT-Image 2.6 Flare",
+    "id": "gpt-image-2.6-flare",
+    "dialect": "openai",
+    "sizes": [
+      "1K",
+      "2K",
+      "4K"
+    ],
+    "ratios": [
+      "1:1",
+      "3:4",
+      "4:3",
+      "9:16",
+      "16:9",
+      "2:3",
+      "3:2",
+      "21:9"
+    ],
+    "maxRefs": 16,
+    "pixels": {
+      "1:1": {
+        "1K": "1024x1024",
+        "2K": "2048x2048",
+        "4K": "2880x2880"
+      },
+      "3:4": {
+        "1K": "880x1168",
+        "2K": "1760x2352",
+        "4K": "2480x3312"
+      },
+      "4:3": {
+        "1K": "1168x880",
+        "2K": "2352x1760",
+        "4K": "3312x2480"
+      },
+      "9:16": {
+        "1K": "768x1360",
+        "2K": "1536x2720",
+        "4K": "2160x3840"
+      },
+      "16:9": {
+        "1K": "1360x768",
+        "2K": "2720x1536",
+        "4K": "3840x2160"
+      },
+      "2:3": {
+        "1K": "832x1248",
+        "2K": "1664x2496",
+        "4K": "2336x3520"
+      },
+      "3:2": {
+        "1K": "1248x832",
+        "2K": "2496x1664",
+        "4K": "3520x2336"
+      },
+      "21:9": {
+        "1K": "1552x656",
+        "2K": "3120x1328",
+        "4K": "3840x1632"
+      }
+    }
+  }
+];
+
+export const HARYAI_AUDIO_MODELS: readonly HaryAiAudioModel[] = [
+  {
+    "capability": "seed-audio-1-5",
+    "name": "Seed Audio 1.5",
+    "id": "doubao-seed-audio-1-5-261128",
+    "unlockId": "dola-seed-audio-1-5-261128",
+    "maxSeconds": 360,
+    "refs": {
+      "audio": 6,
+      "image": 1,
+      "video": 1
+    },
+    "tracks": 6,
+    "dubbingTo": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "pt-BR",
+      "pt-PT",
+      "es-ES",
+      "es-MX",
+      "it",
+      "ru",
+      "nl",
+      "pl",
+      "tr",
+      "sv",
+      "ar",
+      "th",
+      "id",
+      "vi",
+      "ms",
+      "fil",
+      "fi",
+      "da",
+      "no",
+      "cs",
+      "hu",
+      "el",
+      "ro",
+      "hi"
     ]
   }
 ];

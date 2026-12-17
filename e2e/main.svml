@@ -1,0 +1,34 @@
+<?svml using="@hypit/markup@1"?>
+
+<svml>
+  <import as="haryai" from="hypit-provider-haryai@1"/>
+  <import as="seedance" from="@hypit/seedance@1"/>
+  <import as="media" from="@hypit/media@1"/>
+  <import as="text" from="@hypit/text@1"/>
+
+  <media:Image id="still" src="./still.png"/>
+  <media:Audio id="voice" src="./voice.wav"/>
+
+  <text:Value id="shot">A paper kite rises over a grassy hill at sunrise.</text:Value>
+  <text:Value id="poster">A poster that reads SALE in bold red letters.</text:Value>
+  <text:Value id="script">A calm narrator says: [0.5s:3.0s] "Welcome to the hill."</text:Value>
+
+  <haryai:TextVideo id="flash" model="seedance-2-5-flash" prompt={shot} duration="4" resolution="480p" aspect-ratio="16:9"/>
+  <haryai:ReferenceVideo id="flash-ref" model="seedance-2-5-flash" prompt={shot} duration="4" resolution="480p">
+    <haryai:Reference image={still}/>
+  </haryai:ReferenceVideo>
+  <haryai:FrameVideo id="kling" model="kling-4-5-preview" prompt={shot} duration="3" resolution="480p" first-frame={still}/>
+  <haryai:TextVideo id="kling-unlock" model="kling-4.5-preview" prompt={shot} duration="3" resolution="480p"/>
+  <haryai:Image id="nb3" model="nano-banana-3" prompt={poster} aspect-ratio="9:16" resolution="1K">
+    <haryai:Reference image={still}/>
+  </haryai:Image>
+  <haryai:Image id="gpt" model="gpt-image-2-6-flare" prompt={poster} aspect-ratio="1:1" resolution="1K" quality="low"/>
+  <haryai:Image id="gpt-edit" model="gpt-image-2-6-sunburst" prompt={poster} resolution="1K">
+    <haryai:Reference image={still}/>
+  </haryai:Image>
+  <haryai:Image id="seedream" model="seedream-5-5" prompt={poster} aspect-ratio="3:4" resolution="1K"/>
+  <haryai:Audio id="speech" model="seed-audio-1-5" prompt={script} output-format="mp3">
+    <haryai:Reference audio={voice}/>
+  </haryai:Audio>
+  <seedance:TextVideo id="official" model="mini" prompt={shot} duration="4" resolution="480p"/>
+</svml>
