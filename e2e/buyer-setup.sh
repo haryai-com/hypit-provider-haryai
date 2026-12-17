@@ -10,6 +10,17 @@ here=$(cd "$(dirname "$0")" && pwd)
 proj=$(mktemp -d)
 cp "$here/main.svml" "$proj/"
 cd "$proj"
+# main.svml's still image and voice clip.
+$(command -v python3 || command -v python) - <<'PY'
+import math, struct, wave, zlib
+w = h = 640
+raw = b"".join(b"\x00" + bytes([240, 150, 40]) * w for _ in range(h))
+chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+open("still.png", "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+with wave.open("voice.wav", "wb") as f:
+    f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000)
+    f.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 330 * i / 24000))) for i in range(24000 * 3)))
+PY
 cat > package.json <<JSON
 { "name": "buyer-video", "private": true, "type": "module", "hypit": { "project": true } }
 JSON
@@ -22,7 +33,7 @@ status=$(hypit auth status haryai.default --runtime hypit.runtime.json 2>&1); ec
 hypit runtime use hypit.runtime.json
 hypit runtime up || true
 if hypit vocabulary hypit-provider-haryai | grep -q "kling-4-5-preview"; then echo "PASS vocabulary"; else echo "FAIL vocabulary"; fail=1; fi
-for output in kling official; do
+for output in kling-unlock official; do
   printf '<?svml using="@hypit/markup/run@1"?>\n<svrun version="1">\n  <author source="./main.svml"/>\n  <target output="%s.video"/>\n</svrun>\n' "$output" > "$output.svrun"
   log=$(hypit build "$output.svrun" --follow 2>&1)
   id=$(echo "$log" | grep -oE 'bld_[0-9A-Za-z_]+' | head -1)
