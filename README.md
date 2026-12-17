@@ -18,6 +18,7 @@ Hypit's own model packages (`@hypit/seedance`, `@hypit/happywan`, `@hypit/nano-b
 | `@hypit/seedance@1#seedance-2.5` | Seedance 2.5 | `doubao-seedance-2-5-260628` | $0.203 / s at 720p (official $0.231) |
 | `@hypit/seedance@1#seedance-2.5` | Seedance 2.5 Unlock ¹ | `dreamina-seedance-2-5-260628` | $0.217 / s at 720p (official $0.231) |
 | `@hypit/happywan@1#happywan` | HappyWan | `happywan` | $0.075 / s at 720p (official $0.1) |
+| `@hypit/happywan@1#happywan` | HappyWan Unlock ¹ | `happywan-unlock` | $0.085 / s at 720p (official $0.1) |
 | `@hypit/nano-banana@1#nano-banana-2` | Nano Banana 2 | `gemini-3.1-flash-image` | $0.0336 / image at 1K (official $0.0672) |
 <!-- models:end -->
 

@@ -120,6 +120,7 @@ export const HARYAI_VIDEO_MODELS: readonly HaryAiVideoModel[] = [
     "capability": "happywan",
     "name": "HappyWan",
     "id": "happywan",
+    "unlockId": "happywan-unlock",
     "protocol": "dashscope",
     "resolutions": [
       "480p",
