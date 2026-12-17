@@ -28,7 +28,12 @@ npm install --no-audit --no-fund hypit-provider-haryai@latest >/dev/null
 echo "Provider $(node -p "require('./node_modules/hypit-provider-haryai/package.json').version")"
 cp node_modules/hypit-provider-haryai/hypit.runtime.example.json hypit.runtime.json
 fail=0
-if printf '%s' "$HARYAI_KEY" | hypit auth login haryai.default --runtime hypit.runtime.json; then echo "PASS auth login (piped)"; else echo "FAIL auth login"; fail=1; fi
+# /docs/hypit tells the agent to run it again on Windows if the first try
+# times out (Hypit's credential store gives PowerShell 10 s).
+login() { printf '%s' "$HARYAI_KEY" | hypit auth login haryai.default --runtime hypit.runtime.json; }
+if login; then echo "PASS auth login (piped, first try)"
+elif login; then echo "PASS auth login (piped, second try)"
+else echo "FAIL auth login twice"; fail=1; fi
 status=$(hypit auth status haryai.default --runtime hypit.runtime.json 2>&1); echo "$status"
 hypit runtime use hypit.runtime.json
 hypit runtime up || true
