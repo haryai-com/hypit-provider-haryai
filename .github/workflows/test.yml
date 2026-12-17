@@ -46,3 +46,23 @@ jobs:
       - run: PACKAGE_TGZ="$PWD/$(ls hypit-provider-haryai-*.tgz)" e2e/run.sh
         env:
           HARYAI_KEY: ${{ secrets.HARYAI_FORMAT_CHECK_KEY }}
+  # /docs/hypit's setup as a buyer's agent runs it: published package, the
+  # example profile as copied, the key piped into the OS keychain.
+  buyer-setup:
+    needs: e2e
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install -g @hypit/hypit
+      - run: e2e/buyer-setup.sh
+        env:
+          HARYAI_KEY: ${{ secrets.HARYAI_FORMAT_CHECK_KEY }}
