@@ -25,7 +25,7 @@ Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happyw
 | Kling 4.5 Preview Unlock | `kling-4.5-preview` | `<haryai:TextVideo model="kling-4-5-preview-unlock">` | $0.043 / s at 480p (official $0.049) |
 | Nano Banana 2 | `gemini-3.1-flash-image` | `@hypit/nano-banana@1#nano-banana-2`, `<nano:Image>` | $0.0336 / image at 1K (official $0.0672) |
 | Seedream 5.5 | `dola-seedream-5-5-261028` | `<haryai:Image model="seedream-5-5">` | $0.016 / image at 1K (official $0.02) |
-| Nano Banana 3 | `gemini-nano-banana-3` | `<haryai:Image model="nano-banana-3">` | $0.0168 / image at 1K (official $0.0336) |
+| Nano Banana 3 | `gemini-nano-banana-3` | `<haryai:Image model="nano-banana-3">` | $0.0319 / image at 1K (official $0.0336) |
 | Nano Banana 2.1 | `gemini-nano-banana-2.1` | `<haryai:Image model="nano-banana-2-1">` | $0.0168 / image at 1K (official $0.0336) |
 | GPT-Image 2.6 Sunburst | `gpt-image-2.6-sunburst` | `<haryai:Image model="gpt-image-2-6-sunburst">` | $0.0369 / image at 1K (official $0.0527) |
 | GPT-Image 2.6 Flare | `gpt-image-2.6-flare` | `<haryai:Image model="gpt-image-2-6-flare">` | $0.0369 / image at 1K (official $0.0527) |
