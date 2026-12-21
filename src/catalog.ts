@@ -204,6 +204,35 @@ export const HARYAI_IMAGE_MODELS: readonly HaryAiImageModel[] = [
 
 export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
   {
+    "capability": "seedance-2-6",
+    "name": "Seedance 2.6",
+    "id": "doubao-seedance-2-6-261215",
+    "unlockId": "dreamina-seedance-2-6-261215",
+    "resolutions": [
+      "720p",
+      "1080p"
+    ],
+    "minSeconds": 4,
+    "maxSeconds": 30,
+    "refs": {
+      "image": 30,
+      "video": 10,
+      "audio": 10,
+      "seconds": 30
+    },
+    "ratios": [
+      "adaptive",
+      "21:9",
+      "16:9",
+      "4:3",
+      "1:1",
+      "3:4",
+      "9:16"
+    ],
+    "durationOptional": false,
+    "generateAudio": true
+  },
+  {
     "capability": "seedance-2-5-flash",
     "name": "Seedance 2.5 Flash",
     "id": "doubao-seedance-2-5-flash-261115",

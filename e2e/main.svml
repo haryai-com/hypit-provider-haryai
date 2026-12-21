@@ -13,6 +13,7 @@
   <text:Value id="poster">A poster that reads SALE in bold red letters.</text:Value>
   <text:Value id="script">A calm narrator says: [0.5s:3.0s] "Welcome to the hill."</text:Value>
 
+  <haryai:TextVideo id="seedance-2-6" model="seedance-2-6" prompt={shot} duration="4" resolution="720p" aspect-ratio="16:9"/>
   <haryai:TextVideo id="flash" model="seedance-2-5-flash" prompt={shot} duration="4" resolution="480p" aspect-ratio="16:9"/>
   <haryai:ReferenceVideo id="flash-ref" model="seedance-2-5-flash" prompt={shot} duration="4" resolution="480p">
     <haryai:Reference image={still}/>

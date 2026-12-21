@@ -17,6 +17,7 @@
     }
   },
   "bindings": {
+    "hypit-provider-haryai@1#seedance-2-6": "haryai.default",
     "hypit-provider-haryai@1#seedance-2-5-flash": "haryai.unlock",
     "hypit-provider-haryai@1#kling-4-5-preview": "haryai.default",
     "hypit-provider-haryai@1#kling-4-5-preview-unlock": "haryai.default",

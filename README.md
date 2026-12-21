@@ -19,6 +19,8 @@ Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happyw
 | Seedance 2.5 Unlock ¹ | `dreamina-seedance-2-5-260628` | `@hypit/seedance@1#seedance-2.5`, `<seedance:TextVideo model="2.5">` | $0.217 / s at 720p (official $0.231) |
 | HappyWan | `happywan` | `@hypit/happywan@1#happywan`, `<hw:TextVideo model="happywan">` | $0.075 / s at 720p (official $0.1) |
 | HappyWan Unlock ¹ | `happywan-unlock` | `@hypit/happywan@1#happywan`, `<hw:TextVideo model="happywan">` | $0.085 / s at 720p (official $0.1) |
+| Seedance 2.6 | `doubao-seedance-2-6-261215` | `<haryai:TextVideo model="seedance-2-6">` | $0.202 / s at 720p (official $0.253) |
+| Seedance 2.6 Unlock ¹ | `dreamina-seedance-2-6-261215` | `<haryai:TextVideo model="seedance-2-6">` | $0.238 / s at 720p (official $0.253) |
 | Seedance 2.5 Flash | `doubao-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.133 / s at 720p (official $0.151) |
 | Seedance 2.5 Flash Unlock ¹ | `dreamina-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.142 / s at 720p (official $0.151) |
 | Kling 4.5 Preview | `kling-4.5-preview-cn` | `<haryai:TextVideo model="kling-4-5-preview">` | $0.039 / s at 480p (official $0.049) |
