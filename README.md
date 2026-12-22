@@ -23,8 +23,8 @@ Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happyw
 | Seedance 2.6 Unlock ¹ | `dreamina-seedance-2-6-261215` | `<haryai:TextVideo model="seedance-2-6">` | $0.238 / s at 720p (official $0.253) |
 | Seedance 2.5 Flash | `doubao-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.133 / s at 720p (official $0.151) |
 | Seedance 2.5 Flash Unlock ¹ | `dreamina-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.142 / s at 720p (official $0.151) |
-| Kling 4.5 Preview | `kling-4.5-preview-cn` | `<haryai:TextVideo model="kling-4-5-preview">` | $0.039 / s at 480p (official $0.049) |
-| Kling 4.5 Preview Unlock | `kling-4.5-preview` | `<haryai:TextVideo model="kling-4-5-preview-unlock">` | $0.043 / s at 480p (official $0.049) |
+| Kling 4.5 Preview | `kling-4.5-preview-cn` | `<haryai:TextVideo model="kling-4-5-preview">` | $0.053 / s at 480p (official $0.066) |
+| Kling 4.5 Preview Unlock | `kling-4.5-preview` | `<haryai:TextVideo model="kling-4-5-preview-unlock">` | $0.058 / s at 480p (official $0.066) |
 | Nano Banana 2 | `gemini-3.1-flash-image` | `@hypit/nano-banana@1#nano-banana-2`, `<nano:Image>` | $0.0336 / image at 1K (official $0.0672) |
 | Seedream 5.5 | `dola-seedream-5-5-261028` | `<haryai:Image model="seedream-5-5">` | $0.016 / image at 1K (official $0.02) |
 | Nano Banana 3 | `gemini-nano-banana-3` | `<haryai:Image model="nano-banana-3">` | $0.0319 / image at 1K (official $0.0336) |
