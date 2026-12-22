@@ -340,7 +340,7 @@ export const HARYAI_OWN_IMAGE_MODELS: readonly HaryAiOwnImageModel[] = [
       "3:2",
       "21:9"
     ],
-    "maxRefs": 14,
+    "maxRefs": 10,
     "pixels": {
       "1:1": {
         "1K": "1024x1024",
