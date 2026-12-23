@@ -21,6 +21,7 @@ Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happyw
 | HappyWan Unlock ¹ | `happywan-unlock` | `@hypit/happywan@1#happywan`, `<hw:TextVideo model="happywan">` | $0.085 / s at 720p (official $0.1) |
 | Seedance 2.6 | `doubao-seedance-2-6-261215` | `<haryai:TextVideo model="seedance-2-6">` | $0.202 / s at 720p (official $0.253) |
 | Seedance 2.6 Unlock ¹ | `dreamina-seedance-2-6-261215` | `<haryai:TextVideo model="seedance-2-6">` | $0.238 / s at 720p (official $0.253) |
+| Seedance 2.6 Flash Unlock | `dreamina-seedance-2-6-flash-261215` | `<haryai:TextVideo model="seedance-2-6-flash-unlock">` | $0.083 / s at 720p (official $0.102) |
 | Seedance 2.5 Flash | `doubao-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.133 / s at 720p (official $0.151) |
 | Seedance 2.5 Flash Unlock ¹ | `dreamina-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.142 / s at 720p (official $0.151) |
 | Wan 3.0 | `wan3.0-video` | `<haryai:TextVideo model="wan-3-0">` | $0.06 / s at 720p (official $0.1) |

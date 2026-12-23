@@ -39,6 +39,7 @@
     "@hypit/happywan@1#happywan": "haryai.default",
     "@hypit/nano-banana@1#nano-banana-2": "haryai.default",
     "hypit-provider-haryai@1#seedance-2-6": "haryai.default",
+    "hypit-provider-haryai@1#seedance-2-6-flash-unlock": "haryai.default",
     "hypit-provider-haryai@1#seedance-2-5-flash": "haryai.default",
     "hypit-provider-haryai@1#wan-3-0": "haryai.default",
     "hypit-provider-haryai@1#kling-4-5-preview": "haryai.default",
