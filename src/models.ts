@@ -398,10 +398,10 @@ const videoAttributes = (filter?: (own: OwnModel) => boolean): SurfaceAttributeV
   idAttribute,
   modelAttribute("video", "The HaryAI video model, by its slug (or its HaryAI model id).", filter),
   promptAttribute("The Text edge describing the video."),
-  attribute("duration", "literal", false, "Whole seconds within the model's range. Kling picks the length when it is left out; the other models require it."),
+  attribute("duration", "literal", false, "Whole seconds within the model's range. Kling and Wan pick the length when it is left out; Seedance requires it."),
   attribute("resolution", "literal", false, "The size band; each model lists its own.", { values: allValues("video", "resolution") }),
   attribute("aspect-ratio", "literal", false, "The shape of the video.", { values: allValues("video", "aspectRatio") }),
-  attribute("generate-audio", "literal", false, "Whether Seedance adds sound. Kling always adds sound and takes no value here.", { values: ["true", "false"] }),
+  attribute("generate-audio", "literal", false, "Whether Seedance or Wan adds sound. Kling always adds sound and takes no value here.", { values: ["true", "false"] }),
 ];
 const videoNotes = (): string[] => HARYAI_OWN_VIDEO_MODELS.map((model) =>
   `\`${model.capability}\` (${model.name}${model.unlockId === undefined ? "" : `; Unlock on an Endpoint with \`"unlock": true\``}): ${model.resolutions.join(", ")}, ${model.minSeconds} to ${model.maxSeconds} s`

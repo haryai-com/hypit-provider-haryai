@@ -27,7 +27,7 @@ const capability = (name: string) => ({ module: { name: HARYAI_MODULE, version: 
 
 test("every video, image and audio model of the module is served, standard and Unlock", () => {
   const names = HARYAI_OWN_MODELS.map((own) => own.model.capability);
-  for (const expected of ["seedance-2-5-flash", "kling-4-5-preview", "kling-4-5-preview-unlock", "nano-banana-3", "nano-banana-2-1",
+  for (const expected of ["seedance-2-5-flash", "wan-3-0", "kling-4-5-preview", "kling-4-5-preview-unlock", "nano-banana-3", "nano-banana-2-1",
     "gpt-image-2-6-sunburst", "gpt-image-2-6-flare", "seedream-5-5", "seed-audio-1-5"]) {
     assert.ok(names.includes(expected), expected);
   }
@@ -81,6 +81,22 @@ test("Kling: frames only, the length optional, no audio switch", async () => {
   assert.throws(() => sealHaryAiRequest("kling-4-5-preview", { prompt: ["x"], lastFrame: [{ role: "image", artifact: image }] }));
   assert.throws(() => sealHaryAiRequest("seedance-2-5-flash", { prompt: ["x"], duration: [5], resolution: ["1080p"] }));
   assert.throws(() => sealHaryAiRequest("seedance-2-5-flash", { prompt: ["x"] }), "Seedance needs a duration");
+});
+
+test("Wan 3.0: Model Studio's body, only the fields HaryAI takes for it", async () => {
+  const { body } = await compile(false, "wan-3-0", {
+    prompt: ["A tram rounds the corner"], duration: [6], resolution: ["720p"], aspectRatio: ["9:16"], generateAudio: [false],
+    referenceImage: [{ role: "image", artifact: image }],
+  });
+  assert.deepEqual(body, {
+    model: "wan3.0-video",
+    input: { prompt: "A tram rounds the corner", media: [{ type: "reference_image", url: "data:image/png;base64,res_a" }] },
+    parameters: { resolution: "720P", ratio: "9:16", duration: 6, audio: false },
+  });
+  // No length: the model picks it.
+  assert.deepEqual((await compile(true, "wan-3-0", { prompt: ["x"] })).body, { model: "wan3.0-video", input: { prompt: "x" }, parameters: { duration: -1 } });
+  assert.throws(() => sealHaryAiRequest("wan-3-0", { prompt: ["x"], duration: [31] }));
+  assert.throws(() => sealHaryAiRequest("wan-3-0", { prompt: ["x"], firstFrame: [{ role: "image", artifact: image }], referenceImage: [{ role: "image", artifact: image }] }));
 });
 
 test("Nano Banana 3 and 2.1: aspect ratio and size on /v1/images/generations", async () => {

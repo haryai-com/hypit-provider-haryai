@@ -2,7 +2,7 @@
 
 A [Hypit](https://github.com/hypit-ai/hypit) Provider for [HaryAI](https://haryai.com): every video, image and audio model HaryAI sells, below their official prices, on one HaryAI balance. Install it and Hypit has them all.
 
-Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happywan`, `@hypit/nano-banana`), this Provider serves that package's capability. Every other model comes with this package as its own Model module, one exact capability per model: Seedance 2.5 Flash, Kling, the newer Nano Banana, GPT-Image, Seedream and Seed Audio, and whatever HaryAI adds next. Each request goes to the HaryAI model that is that model, under HaryAI's own model id, and the result is stored in the Build.
+Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happywan`, `@hypit/nano-banana`), this Provider serves that package's capability. Every other model comes with this package as its own Model module, one exact capability per model: Seedance 2.5 Flash, Kling, Wan, the newer Nano Banana, GPT-Image, Seedream and Seed Audio, and whatever HaryAI adds next. Each request goes to the HaryAI model that is that model, under HaryAI's own model id, and the result is stored in the Build.
 
 ## Models
 
@@ -23,6 +23,7 @@ Where Hypit has a model package for the model (`@hypit/seedance`, `@hypit/happyw
 | Seedance 2.6 Unlock ¹ | `dreamina-seedance-2-6-261215` | `<haryai:TextVideo model="seedance-2-6">` | $0.238 / s at 720p (official $0.253) |
 | Seedance 2.5 Flash | `doubao-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.133 / s at 720p (official $0.151) |
 | Seedance 2.5 Flash Unlock ¹ | `dreamina-seedance-2-5-flash-261115` | `<haryai:TextVideo model="seedance-2-5-flash">` | $0.142 / s at 720p (official $0.151) |
+| Wan 3.0 | `wan3.0-video` | `<haryai:TextVideo model="wan-3-0">` | $0.06 / s at 720p (official $0.1) |
 | Kling 4.5 Preview | `kling-4.5-preview-cn` | `<haryai:TextVideo model="kling-4-5-preview">` | $0.053 / s at 480p (official $0.066) |
 | Kling 4.5 Preview Unlock | `kling-4.5-preview` | `<haryai:TextVideo model="kling-4-5-preview-unlock">` | $0.058 / s at 480p (official $0.066) |
 | Nano Banana 2 | `gemini-3.1-flash-image` | `@hypit/nano-banana@1#nano-banana-2`, `<nano:Image>` | $0.0336 / image at 1K (official $0.0672) |
@@ -102,7 +103,7 @@ Import this package's module next to the others; its models are picked by `model
 
 The outputs are `<id>.video`, `<id>.image` and `<id>.audio`. `hypit vocabulary hypit-provider-haryai` lists each model's resolutions, lengths and reference limits; a value a model doesn't take is refused when the Source compiles, before anything is sent.
 
-- Video: `duration` in whole seconds within the model's range. Kling picks the length when it is left out and always adds sound; with a first frame the video takes the frame's proportions. Kling takes frames only, no references.
+- Video: `duration` in whole seconds within the model's range. Kling and Wan pick the length when it is left out. Kling always adds sound; with a first frame the video takes the frame's proportions. Kling takes frames only, no references.
 - Image: `aspect-ratio`, `resolution`, and for GPT-Image `quality` (`low`, `medium`, `high`).
 - Audio: one task per element. `Audio` writes speech, effects and music from the prompt, optionally with up to six voice clips, or one image, or one video. `SeparateAudio` splits a clip into the tracks the prompt names; `<id>.audio` is the first, and every track is kept in the Build Result. `DubVideo` dubs a video's Chinese or English speech into another language as one audio track.
 
@@ -110,12 +111,13 @@ The outputs are `<id>.video`, `<id>.image` and `<id>.audio`. `hypit vocabulary h
 
 - Seedance: ModelArk's task API, `POST /api/v3/contents/generations/tasks`, polled until `succeeded`, then `content.video_url` is downloaded.
 - HappyWan: Alibaba Model Studio's API, `POST /api/v1/services/aigc/video-generation/video-synthesis`, polled at `/api/v1/tasks/{id}`. An omitted `duration` is sent as `-1` (the model picks the length), as the Hypit model defines it.
+- Wan 3.0: the same Model Studio API as HappyWan; an omitted `duration` is sent as `-1` too.
 - Kling and Seedance 2.5 Flash: the same ModelArk task API as Seedance.
 - Nano Banana: `POST /v1/images/generations` with `aspect_ratio` and `image_size`; the image comes back inline. The model picks the image format, so `output-format` is not sent; the stored file has the type it really is.
 - Seedream 5.5: `POST /v1/images/generations` with `size` in pixels for the ratio (the size name alone without one) and references in `image`.
 - GPT-Image 2.6: OpenAI's Images API, `size` in pixels for the ratio and `quality`; with references, `POST /v1/images/edits` as multipart `image[]` files.
 - Seed Audio: Ark's synchronous `POST /api/v3/contents/generations`; the answer is the finished audio (a link per track), downloaded and stored. A dubbing takes about as long as the video, so these calls wait up to 15 minutes.
-- References (images, video, audio) go inline as `data:` URLs; HaryAI stores them and gives the model a link. Nothing needs to be publicly reachable. Per file: images 30 MB (Nano Banana 20 MB), audio 15 MB, Seedance video 50 MB, HappyWan video 200 MB; a request up to 100 MB. Embedders can pass `publicAssetUrl` to send links instead.
+- References (images, video, audio) go inline as `data:` URLs; HaryAI stores them and gives the model a link. Nothing needs to be publicly reachable. Per file: images 30 MB (Nano Banana 20 MB), audio 15 MB, Seedance video 50 MB, HappyWan and Wan video 200 MB; a request up to 100 MB. Embedders can pass `publicAssetUrl` to send links instead.
 - `person-reference` on Seedance references is accepted; HaryAI's request has no field for it.
 
 Refused before anything is uploaded or charged, with the reason:

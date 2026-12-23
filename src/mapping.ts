@@ -68,10 +68,11 @@ const imageFields = {
   outputFormat: { as: "value", field: "output_format" },
 } as const satisfies GenerationWireMapping["fields"];
 
-/** This package's own video models, on the same ModelArk format; only the ports each model declares. */
-function ownArkFields(model: HaryAiOwnVideoModel): GenerationWireMapping["fields"] {
+/** This package's own video models, in their vendor's format; only the ports each model declares. */
+function ownVideoFields(model: HaryAiOwnVideoModel): GenerationWireMapping["fields"] {
+  const dashscope = model.protocol === "dashscope";
   return {
-    prompt: { as: "value", field: "text" },
+    prompt: { as: "value", field: dashscope ? "prompt" : "text" },
     firstFrame: { as: "url", field: "first_frame" },
     lastFrame: { as: "url", field: "last_frame" },
     ...(model.refs.image > 0 ? { referenceImage: { as: "urlArray", field: "reference_image" } } : {}),
@@ -79,8 +80,9 @@ function ownArkFields(model: HaryAiOwnVideoModel): GenerationWireMapping["fields
     ...(model.refs.audio > 0 ? { referenceAudio: { as: "urlArray", field: "reference_audio" } } : {}),
     resolution: { as: "value", field: "resolution" },
     aspectRatio: { as: "value", field: "ratio" },
-    duration: { as: "value", field: "duration" },
-    ...(model.generateAudio ? { generateAudio: { as: "value", field: "generate_audio" } } : {}),
+    // Model Studio's "the model picks the length" is -1; HaryAI's default is 5 seconds.
+    duration: { as: "value", field: "duration", ...(dashscope ? { whenAbsent: -1 } : {}) },
+    ...(model.generateAudio ? { generateAudio: { as: "value", field: dashscope ? "audio" : "generate_audio" } } : {}),
   };
 }
 
@@ -139,8 +141,8 @@ export function haryAiMappings(unlock: boolean): readonly HaryAiMapping[] {
       capability: { module: own, name: model.capability },
       result: "video",
       routes: [{ model: send(model) }],
-      fields: ownArkFields(model),
-      protocol: "ark",
+      fields: ownVideoFields(model),
+      protocol: model.protocol,
       own: true,
       model,
     })),

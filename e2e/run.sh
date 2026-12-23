@@ -40,7 +40,7 @@ sed 's|model="kling-4-5-preview" prompt={shot} duration="3" resolution="480p"|mo
 printf '<?svml using="@hypit/markup/run@1"?>\n<svrun version="1">\n  <author source="./bad.svml"/>\n  <target output="kling.video"/>\n</svrun>\n' > bad.svrun
 if bad=$(hypit plan bad.svrun 2>&1); then echo "FAIL compile refusal: plan passed"; fail=1
 elif echo "$bad" | grep -q "resolution"; then echo "PASS compile refusal: $(echo "$bad" | grep -m1 resolution)"; else echo "FAIL compile refusal: $bad"; fail=1; fi
-for output in seedance-2-6 flash flash-ref kling kling-unlock nb3 gpt gpt-edit seedream speech official; do
+for output in seedance-2-6 flash flash-ref kling kling-unlock wan wan-auto nb3 gpt gpt-edit seedream speech official; do
   kind=video; case $output in nb3|gpt|gpt-edit|seedream) kind=image;; speech) kind=audio;; esac
   cat > "$output.svrun" <<RUN
 <?svml using="@hypit/markup/run@1"?>

@@ -34,13 +34,15 @@ export type HaryAiImageModel = {
   readonly sizes: readonly string[];
 };
 
-/** A video model of this package's own module, on HaryAI's ModelArk format. */
+/** A video model of this package's own module. */
 export type HaryAiOwnVideoModel = {
   /** The Capability and the markup `model`: the model's HaryAI slug. */
   readonly capability: string;
   readonly name: string;
   readonly id: string;
   readonly unlockId?: string;
+  /** ark: ModelArk's task API. dashscope: Alibaba Model Studio's. */
+  readonly protocol: "ark" | "dashscope";
   readonly resolutions: readonly string[];
   readonly minSeconds: number;
   readonly maxSeconds: number;
@@ -208,6 +210,7 @@ export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
     "name": "Seedance 2.6",
     "id": "doubao-seedance-2-6-261215",
     "unlockId": "dreamina-seedance-2-6-261215",
+    "protocol": "ark",
     "resolutions": [
       "720p",
       "1080p"
@@ -237,6 +240,7 @@ export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
     "name": "Seedance 2.5 Flash",
     "id": "doubao-seedance-2-5-flash-261115",
     "unlockId": "dreamina-seedance-2-5-flash-261115",
+    "protocol": "ark",
     "resolutions": [
       "480p",
       "720p"
@@ -262,9 +266,40 @@ export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
     "generateAudio": true
   },
   {
+    "capability": "wan-3-0",
+    "name": "Wan 3.0",
+    "id": "wan3.0-video",
+    "protocol": "dashscope",
+    "resolutions": [
+      "480p",
+      "720p",
+      "1080p"
+    ],
+    "minSeconds": 2,
+    "maxSeconds": 30,
+    "refs": {
+      "image": 10,
+      "video": 5,
+      "audio": 5,
+      "seconds": 15
+    },
+    "ratios": [
+      "adaptive",
+      "21:9",
+      "16:9",
+      "4:3",
+      "1:1",
+      "3:4",
+      "9:16"
+    ],
+    "durationOptional": true,
+    "generateAudio": true
+  },
+  {
     "capability": "kling-4-5-preview",
     "name": "Kling 4.5 Preview",
     "id": "kling-4.5-preview-cn",
+    "protocol": "ark",
     "resolutions": [
       "480p",
       "1080p"
@@ -293,6 +328,7 @@ export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
     "capability": "kling-4-5-preview-unlock",
     "name": "Kling 4.5 Preview Unlock",
     "id": "kling-4.5-preview",
+    "protocol": "ark",
     "resolutions": [
       "480p",
       "1080p"
