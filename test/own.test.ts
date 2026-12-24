@@ -27,7 +27,7 @@ const capability = (name: string) => ({ module: { name: HARYAI_MODULE, version: 
 
 test("every video, image and audio model of the module is served, standard and Unlock", () => {
   const names = HARYAI_OWN_MODELS.map((own) => own.model.capability);
-  for (const expected of ["seedance-2-5-flash", "seedance-2-6-flash-unlock", "wan-3-0", "kling-4-5-preview", "kling-4-5-preview-unlock", "nano-banana-3", "nano-banana-2-1",
+  for (const expected of ["seedance-2-5-flash", "seedance-2-6-flash", "seedance-2-6-flash-unlock", "wan-3-0", "kling-4-5-preview", "kling-4-5-preview-unlock", "nano-banana-3", "nano-banana-2-1",
     "gpt-image-2-6-sunburst", "gpt-image-2-6-flare", "seedream-5-5", "seed-audio-1-5"]) {
     assert.ok(names.includes(expected), expected);
   }
@@ -36,8 +36,11 @@ test("every video, image and audio model of the module is served, standard and U
   assert.equal(ids(true)["seedance-2-5-flash"], "dreamina-seedance-2-5-flash-261115");
   assert.equal(ids(false)["seed-audio-1-5"], "doubao-seed-audio-1-5-261128");
   assert.equal(ids(true)["seed-audio-1-5"], "dola-seed-audio-1-5-261128");
-  // Sold as an Unlock only: the same model on either Endpoint.
-  for (const unlock of [false, true]) assert.equal(ids(unlock)["seedance-2-6-flash-unlock"], "dreamina-seedance-2-6-flash-261215");
+  // Its Unlock has no 480p, so the two are two models, the same on either Endpoint.
+  for (const unlock of [false, true]) {
+    assert.equal(ids(unlock)["seedance-2-6-flash"], "doubao-seedance-2-6-flash-261215");
+    assert.equal(ids(unlock)["seedance-2-6-flash-unlock"], "dreamina-seedance-2-6-flash-261215");
+  }
   // Kling's two editions are two models, the same on either Endpoint.
   for (const unlock of [false, true]) {
     assert.equal(ids(unlock)["kling-4-5-preview"], "kling-4.5-preview-cn");

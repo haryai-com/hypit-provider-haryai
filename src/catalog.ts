@@ -236,6 +236,36 @@ export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
     "generateAudio": true
   },
   {
+    "capability": "seedance-2-6-flash",
+    "name": "Seedance 2.6 Flash",
+    "id": "doubao-seedance-2-6-flash-261215",
+    "protocol": "ark",
+    "resolutions": [
+      "480p",
+      "720p",
+      "1080p"
+    ],
+    "minSeconds": 4,
+    "maxSeconds": 30,
+    "refs": {
+      "image": 10,
+      "video": 5,
+      "audio": 5,
+      "seconds": 30
+    },
+    "ratios": [
+      "adaptive",
+      "21:9",
+      "16:9",
+      "4:3",
+      "1:1",
+      "3:4",
+      "9:16"
+    ],
+    "durationOptional": false,
+    "generateAudio": true
+  },
+  {
     "capability": "seedance-2-6-flash-unlock",
     "name": "Seedance 2.6 Flash Unlock",
     "id": "dreamina-seedance-2-6-flash-261215",
