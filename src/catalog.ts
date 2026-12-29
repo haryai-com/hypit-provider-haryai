@@ -271,6 +271,7 @@ export const HARYAI_OWN_VIDEO_MODELS: readonly HaryAiOwnVideoModel[] = [
     "id": "dreamina-seedance-2-6-flash-261215",
     "protocol": "ark",
     "resolutions": [
+      "480p",
       "720p",
       "1080p"
     ],
